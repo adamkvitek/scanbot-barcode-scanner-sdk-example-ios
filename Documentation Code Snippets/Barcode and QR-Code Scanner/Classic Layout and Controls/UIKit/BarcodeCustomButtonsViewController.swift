@@ -11,9 +11,6 @@ class BarcodeCustomButtonsViewController: UIViewController {
     // The instance of the scanner view controller.
     var scannerViewController: SBSDKBarcodeScannerViewController!
 
-    let torchButton = UIButton(configuration: .filled())
-    let pauseButton = UIButton(configuration: .filled())
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -23,12 +20,19 @@ class BarcodeCustomButtonsViewController: UIViewController {
                                                                        configuration: SBSDKBarcodeScannerConfiguration(),
                                                                        delegate: self)
 
-        self.torchButton.setTitle("Torch", for: .normal)
-        self.torchButton.addTarget(self, action: #selector(toggleTorch), for: .touchUpInside)
-        self.pauseButton.setTitle("Pause", for: .normal)
-        self.pauseButton.addTarget(self, action: #selector(togglePause), for: .touchUpInside)
+        let camera = self.scannerViewController.camera
+        let runtime = self.scannerViewController.viewModel.runtime
 
-        let buttons = UIStackView(arrangedSubviews: [self.torchButton, self.pauseButton])
+        // The first button switches the torch, the second one stops and restarts the barcode recognition.
+        let torchButton = UIButton(configuration: .filled(), primaryAction: UIAction(title: "Torch") { _ in
+            if camera.isTorchAvailable {
+                camera.isTorchLightEnabled.toggle()
+            }
+        })
+        let pauseButton = UIButton(configuration: .filled(), primaryAction: UIAction(title: "Pause") { _ in
+            runtime.isScanningEnabled.toggle()
+        })
+        let buttons = UIStackView(arrangedSubviews: [torchButton, pauseButton])
         buttons.spacing = 16
         buttons.translatesAutoresizingMaskIntoConstraints = false
 
@@ -38,21 +42,6 @@ class BarcodeCustomButtonsViewController: UIViewController {
             buttons.centerXAnchor.constraint(equalTo: self.view.centerXAnchor),
             buttons.bottomAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.bottomAnchor, constant: -24)
         ])
-    }
-
-    @objc func toggleTorch() {
-        let camera = self.scannerViewController.camera
-        if camera.isTorchAvailable {
-            camera.isTorchLightEnabled.toggle()
-        }
-    }
-
-    @objc func togglePause() {
-        let runtime = self.scannerViewController.viewModel.runtime
-
-        // Stop or restart the barcode recognition. The camera preview keeps running.
-        runtime.isScanningEnabled.toggle()
-        self.pauseButton.setTitle(runtime.isScanningEnabled ? "Pause" : "Resume", for: .normal)
     }
 }
 

@@ -9,23 +9,22 @@ import ScanbotBarcodeScannerSDK
 struct BarcodeConfirmResultSwiftUIView: View {
 
     @State private var model = try? SBSDKBarcodeScannerViewModel(scannerConfiguration: SBSDKBarcodeScannerConfiguration())
-    @State private var scannedText: String?
+    @State private var isShowingAlert = false
 
     var body: some View {
         if let model {
             SBSDKScannerView(model: model)
                 .ignoresSafeArea()
                 .onReceive(model.frameEngine.events) { event in
-                    guard case .validResult(let result, _) = event, scannedText == nil,
-                          let barcode = result.barcodes.first else { return }
+                    if case .validResult = event {
 
-                    // Stop the barcode recognition after the first result. The camera preview keeps running.
-                    model.runtime.isScanningEnabled = false
-                    scannedText = barcode.text
+                        // Stop the barcode recognition after a result. The camera preview keeps running.
+                        model.runtime.isScanningEnabled = false
+                        isShowingAlert = true
+                    }
                 }
-                .alert(scannedText ?? "", isPresented: Binding(get: { scannedText != nil }, set: { _ in })) {
+                .alert("Barcode scanned", isPresented: $isShowingAlert) {
                     Button("Scan next") {
-                        scannedText = nil
 
                         // Restart the barcode recognition when the user confirms.
                         model.runtime.isScanningEnabled = true

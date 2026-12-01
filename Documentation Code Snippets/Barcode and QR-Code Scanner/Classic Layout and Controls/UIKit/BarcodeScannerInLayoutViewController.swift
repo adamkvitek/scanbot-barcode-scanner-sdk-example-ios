@@ -11,36 +11,25 @@ class BarcodeScannerInLayoutViewController: UIViewController {
     // The instance of the scanner view controller.
     var scannerViewController: SBSDKBarcodeScannerViewController!
 
-    let titleLabel = UILabel()
-
     // The container view that sets the size and position of the camera preview.
     let cameraContainer = UIView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        self.view.backgroundColor = .systemBackground
-        self.titleLabel.text = "Scan the product"
-        self.titleLabel.font = .preferredFont(forTextStyle: .title2)
-
         // Round the corners of the camera preview.
         self.cameraContainer.layer.cornerRadius = 16
         self.cameraContainer.clipsToBounds = true
-
-        for subview in [self.titleLabel, self.cameraContainer] {
-            subview.translatesAutoresizingMaskIntoConstraints = false
-            self.view.addSubview(subview)
-        }
+        self.cameraContainer.translatesAutoresizingMaskIntoConstraints = false
+        self.view.addSubview(self.cameraContainer)
         NSLayoutConstraint.activate([
-            self.titleLabel.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: 16),
-            self.titleLabel.leadingAnchor.constraint(equalTo: self.view.layoutMarginsGuide.leadingAnchor),
-            self.cameraContainer.topAnchor.constraint(equalTo: self.titleLabel.bottomAnchor, constant: 16),
+            self.cameraContainer.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: 16),
             self.cameraContainer.leadingAnchor.constraint(equalTo: self.view.layoutMarginsGuide.leadingAnchor),
             self.cameraContainer.trailingAnchor.constraint(equalTo: self.view.layoutMarginsGuide.trailingAnchor),
             self.cameraContainer.heightAnchor.constraint(equalToConstant: 300)
         ])
 
-        // Create the scanner view controller instance. The camera preview fills the container and follows its size.
+        // Create the scanner view controller instance. The camera preview fills the container.
         self.scannerViewController = SBSDKBarcodeScannerViewController(parentViewController: self,
                                                                        parentView: self.cameraContainer,
                                                                        configuration: SBSDKBarcodeScannerConfiguration(),

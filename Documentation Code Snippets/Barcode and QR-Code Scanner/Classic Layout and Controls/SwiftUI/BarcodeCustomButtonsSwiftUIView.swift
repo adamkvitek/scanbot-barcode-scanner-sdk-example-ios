@@ -9,7 +9,6 @@ import ScanbotBarcodeScannerSDK
 struct BarcodeCustomButtonsSwiftUIView: View {
 
     @State private var model = try? SBSDKBarcodeScannerViewModel(scannerConfiguration: SBSDKBarcodeScannerConfiguration())
-    @State private var isPaused = false
 
     var body: some View {
         if let model {
@@ -24,11 +23,8 @@ struct BarcodeCustomButtonsSwiftUIView: View {
                             model.camera.isTorchLightEnabled.toggle()
                         }
                     }
-                    Button(isPaused ? "Resume" : "Pause") {
-                        isPaused.toggle()
-
-                        // Stop or restart the barcode recognition. The camera preview keeps running.
-                        model.runtime.isScanningEnabled = !isPaused
+                    Button("Pause") {
+                        model.runtime.isScanningEnabled.toggle()
                     }
                 }
                 .buttonStyle(.borderedProminent)

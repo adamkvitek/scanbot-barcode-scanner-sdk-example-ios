@@ -27,13 +27,10 @@ extension BarcodeConfirmResultViewController: SBSDKBarcodeScannerViewControllerD
     func barcodeScannerController(_ controller: SBSDKBarcodeScannerViewController,
                                   didScanBarcodes codes: [SBSDKBarcodeItem]) {
 
-        // Ignore a result that arrives after the scanner was paused.
-        guard let barcode = codes.first, controller.viewModel.runtime.isScanningEnabled else { return }
-
-        // Stop the barcode recognition after the first result. The camera preview keeps running.
+        // Stop the barcode recognition after a result. The camera preview keeps running.
         controller.viewModel.runtime.isScanningEnabled = false
 
-        let alert = UIAlertController(title: barcode.text, message: barcode.format.name, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Barcode scanned", message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Scan next", style: .default) { _ in
             // Restart the barcode recognition when the user confirms.
             controller.viewModel.runtime.isScanningEnabled = true
